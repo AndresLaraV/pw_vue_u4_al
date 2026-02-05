@@ -90,6 +90,7 @@
 
 <script>
 import { actualizarParcialFacade } from "../client/MatriculaClient.js";
+import { obtenerTokenFacade } from "../client/oauth.js";
 
 export default {
   name: "ActualizarParcialComponent",
@@ -101,10 +102,23 @@ export default {
       resultado: null,
       error: null,
       mostrarFormulario: false,
-      cargando: false
+      cargando: false,
+      token: null
     };
   },
+  mounted() {
+    console.log("mounted: ActualizarParcialComponent");
+    this.inicializar();
+  },
   methods: {
+    async inicializar() {
+      try {
+        this.token = await obtenerTokenFacade();
+      } catch (err) {
+        this.error = "Error al obtener el token";
+        console.error(err);
+      }
+    },
     formatearFecha(fecha) {
       if (!fecha) return '';
       const date = new Date(fecha);
@@ -132,7 +146,7 @@ export default {
         if (this.nombre) body.nombre = this.nombre;
         if (this.apellido) body.apellido = this.apellido;
         
-        const res = await actualizarParcialFacade(this.id, body);
+        const res = await actualizarParcialFacade(this.id, body, this.token);
         this.resultado = res;
         console.log(res);
       } catch (err) {

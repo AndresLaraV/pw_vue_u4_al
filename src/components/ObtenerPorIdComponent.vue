@@ -60,6 +60,7 @@
 
 <script>
 import { obtenerEstudiantePorIdFacade } from "../client/MatriculaClient.js";
+import { obtenerTokenFacade } from "../client/oauth.js";
 
 export default {
   name: "ObtenerPorIdComponent",
@@ -69,10 +70,23 @@ export default {
       estudiante: null,
       error: null,
       mostrarFormulario: false,
-      cargando: false
+      cargando: false,
+      token: null
     };
   },
+  mounted() {
+    console.log("mounted: ObtenerPorIdComponent");
+    this.inicializar();
+  },
   methods: {
+    async inicializar() {
+      try {
+        this.token = await obtenerTokenFacade();
+      } catch (err) {
+        this.error = "Error al obtener el token";
+        console.error(err);
+      }
+    },
     formatearFecha(fecha) {
       if (!fecha) return '';
       const date = new Date(fecha);
@@ -92,7 +106,7 @@ export default {
         }
         this.cargando = true;
         this.error = null;
-        const res = await obtenerEstudiantePorIdFacade(this.id);
+        const res = await obtenerEstudiantePorIdFacade(this.id, this.token);
         this.estudiante = res;
         console.log(res);
       } catch (err) {

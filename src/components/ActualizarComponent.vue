@@ -124,6 +124,7 @@
 
 <script>
 import { actualizarFacade } from "../client/MatriculaClient.js";
+import { obtenerTokenFacade } from "../client/oauth.js";
 
 export default {
   name: "ActualizarComponent",
@@ -138,10 +139,23 @@ export default {
       resultado: null,
       error: null,
       mostrarFormulario: false,
-      cargando: false
+      cargando: false,
+      token: null
     };
   },
+  mounted() {
+    console.log("mounted: ActualizarComponent");
+    this.inicializar();
+  },
   methods: {
+    async inicializar() {
+      try {
+        this.token = await obtenerTokenFacade();
+      } catch (err) {
+        this.error = "Error al obtener el token";
+        console.error(err);
+      }
+    },
     formatearFecha(fecha) {
       if (!fecha) return '';
       const date = new Date(fecha);
@@ -168,7 +182,7 @@ export default {
           fechaNacimiento: this.fechaNacimiento + "T00:00:00",
           provincia: this.provincia
         };
-        const res = await actualizarFacade(this.id, body);
+        const res = await actualizarFacade(this.id, body, this.token);
         this.resultado = res;
         console.log(res);
       } catch (err) {

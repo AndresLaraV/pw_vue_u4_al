@@ -49,6 +49,7 @@
 
 <script>
 import { borrarFacade } from "../client/MatriculaClient.js";
+import { obtenerTokenFacade } from "../client/oauth.js";
 
 export default {
   name: "BorrarComponent",
@@ -58,10 +59,23 @@ export default {
       resultado: null,
       error: null,
       mostrarFormulario: false,
-      cargando: false
+      cargando: false,
+      token: null
     };
   },
+  mounted() {
+    console.log("mounted: BorrarComponent");
+    this.inicializar();
+  },
   methods: {
+    async inicializar() {
+      try {
+        this.token = await obtenerTokenFacade();
+      } catch (err) {
+        this.error = "Error al obtener el token";
+        console.error(err);
+      }
+    },
     toggleFormulario() {
       this.mostrarFormulario = !this.mostrarFormulario;
       if (!this.mostrarFormulario) {
@@ -76,7 +90,7 @@ export default {
         }
         this.cargando = true;
         this.error = null;
-        const res = await borrarFacade(this.id);
+        const res = await borrarFacade(this.id, this.token);
         this.resultado = res || true;
         console.log(res);
       } catch (err) {

@@ -42,6 +42,7 @@
 
 <script>
 import { obtenerEstudiantesFacade } from "../client/MatriculaClient.js";
+import { obtenerTokenFacade } from "../client/oauth.js";
 
 export default {
   name: "ObtenerTodosComponent",
@@ -49,18 +50,29 @@ export default {
     return {
       estudiantes: [],
       error: null,
-      cargando: false
+      cargando: false,
+      token: null
     };
   },
   mounted() {
-    this.obtenerTodos();
+    console.log("mounted: ObtenerTodosComponent");
+    this.inicializar();
   },
   methods: {
+    async inicializar() {
+      try {
+        this.token = await obtenerTokenFacade();
+        await this.obtenerTodos();
+      } catch (err) {
+        this.error = "Error al obtener el token";
+        console.error(err);
+      }
+    },
     async obtenerTodos() {
       try {
         this.cargando = true;
         this.error = null;
-        const res = await obtenerEstudiantesFacade();
+        const res = await obtenerEstudiantesFacade(this.token);
         this.estudiantes = res;
         console.log(res);
       } catch (err) {
