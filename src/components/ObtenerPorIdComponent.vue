@@ -60,7 +60,6 @@
 
 <script>
 import { obtenerEstudiantePorIdFacade } from "../client/MatriculaClient.js";
-import { obtenerTokenFacade } from "../client/oauth.js";
 
 export default {
   name: "ObtenerPorIdComponent",
@@ -81,7 +80,10 @@ export default {
   methods: {
     async inicializar() {
       try {
-        this.token = await obtenerTokenFacade();
+        this.token = localStorage.getItem('token');
+        if (!this.token) {
+          this.error = "Token no disponible";
+        }
       } catch (err) {
         this.error = "Error al obtener el token";
         console.error(err);
@@ -230,23 +232,23 @@ button {
 }
 
 .btn-primary {
-  background-color: #2196F3;
+  background-color: #42b983;
   color: white;
 }
 
 .btn-primary:hover {
-  background-color: #0b7dda;
+  background-color: #2d9d6f;
   transform: translateY(-2px);
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 
 .btn-success {
-  background-color: #4CAF50;
+  background-color: #42b983;
   color: white;
 }
 
 .btn-success:hover {
-  background-color: #45a049;
+  background-color: #2d9d6f;
   transform: translateY(-2px);
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }

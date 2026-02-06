@@ -1,12 +1,14 @@
 <template>
     <div class="about-component">
         <div class="botones-navegacion">
-            <router-link to="/about/obtener-todos" class="btn">Consultar Todos</router-link>
-            <router-link to="/about/obtener-por-id" class="btn">Consultar por ID</router-link>
-            <router-link to="/about/guardar" class="btn">Guardar</router-link>
-            <router-link to="/about/actualizar" class="btn">Actualizar</router-link>
-            <router-link to="/about/actualizar-parcial" class="btn">Actualizar Parcial</router-link>
-            <router-link to="/about/borrar" class="btn">Borrar</router-link>
+            <router-link 
+                v-for="boton in botones" 
+                :key="boton.name"
+                :to="boton.path" 
+                class="btn"
+            >
+                {{ boton.label }}
+            </router-link>
         </div>
         <div class="contenido">
             <router-view></router-view>
@@ -17,7 +19,12 @@
  
 <script>
 export default {
-    name: 'AboutComponent'
+    name: 'AboutComponent',
+    computed: {
+        botones() {
+            return this.$route.matched.find(record => record.meta.botones)?.meta.botones || [];
+        }
+    }
 }
 </script>
  

@@ -126,10 +126,26 @@ export default {
       resultado: null,
       error: null,
       mostrarFormulario: false,
-      cargando: false
+      cargando: false,
+      token: null
     };
   },
+  mounted() {
+    console.log("mounted: GuardarComponent");
+    this.inicializar();
+  },
   methods: {
+    async inicializar() {
+      try {
+        this.token = localStorage.getItem('token');
+        if (!this.token) {
+          this.error = "Token no disponible";
+        }
+      } catch (err) {
+        this.error = "Error al procesar la solicitud";
+        console.error(err);
+      }
+    },
     formatearFecha(fecha) {
       if (!fecha) return '';
       const date = new Date(fecha);
@@ -157,7 +173,7 @@ export default {
           provincia: this.provincia
         };
         console.log("Body enviado:", body);
-        const res = await guardarFacade(body);
+        const res = await guardarFacade(body, this.token);
         this.resultado = res;
         console.log("Respuesta:", res);
       } catch (err) {
@@ -309,34 +325,34 @@ button:disabled {
 }
 
 .btn-primary {
-  background-color: #2196F3;
+  background-color: #42b983;
   color: white;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: #0b7dda;
+  background-color: #2d9d6f;
   transform: translateY(-2px);
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 
 .btn-success {
-  background-color: #4CAF50;
+  background-color: #42b983;
   color: white;
 }
 
 .btn-success:hover:not(:disabled) {
-  background-color: #45a049;
+  background-color: #2d9d6f;
   transform: translateY(-2px);
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 
 .btn-secondary {
-  background-color: #757575;
+  background-color: #42b983;
   color: white;
 }
 
 .btn-secondary:hover {
-  background-color: #616161;
+  background-color: #2d9d6f;
   transform: translateY(-2px);
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }

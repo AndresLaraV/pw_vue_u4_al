@@ -42,7 +42,6 @@
 
 <script>
 import { obtenerEstudiantesFacade } from "../client/MatriculaClient.js";
-import { obtenerTokenFacade } from "../client/oauth.js";
 
 export default {
   name: "ObtenerTodosComponent",
@@ -61,10 +60,14 @@ export default {
   methods: {
     async inicializar() {
       try {
-        this.token = await obtenerTokenFacade();
+        this.token = localStorage.getItem('token');
+        if (!this.token) {
+          this.error = "Token no disponible";
+          return;
+        }
         await this.obtenerTodos();
       } catch (err) {
-        this.error = "Error al obtener el token";
+        this.error = "Error al procesar la solicitud";
         console.error(err);
       }
     },
@@ -170,25 +173,25 @@ button {
 }
 
 .btn-refresh {
-  background-color: #2196F3;
+  background-color: #42b983;
   color: white;
   margin-bottom: 15px;
 }
 
 .btn-refresh:hover {
-  background-color: #0b7dda;
+  background-color: #2d9d6f;
   transform: translateY(-2px);
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 
 .btn-retry {
-  background-color: #4CAF50;
+  background-color: #42b983;
   color: white;
   margin-top: 10px;
 }
 
 .btn-retry:hover {
-  background-color: #45a049;
+  background-color: #2d9d6f;
   transform: translateY(-2px);
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }

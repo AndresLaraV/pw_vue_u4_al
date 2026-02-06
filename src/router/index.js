@@ -6,47 +6,93 @@ import GuardarView from '../views/GuardarView.vue'
 import ActualizarView from '../views/ActualizarView.vue'
 import ActualizarParcialView from '../views/ActualizarParcialView.vue'
 import BorrarView from '../views/BorrarView.vue'
+import LoginView from '../views/LoginView.vue'
 
 const routes = [
   {
+    path: '/login',
+    name: 'login',
+    component: LoginView
+  },
+  {
     path: '/',
     name: 'home',
-    component: HomeView
+    component: HomeView,
+    meta: {
+      requiereAutorizacion: true,
+      esPublica: false
+    }
   },
   {
     path: '/about',
     name: 'about',
     component: () => import(/* webpackChunkName: "about" */ '../views/AboutView.vue'),
+    meta: {
+      requiereAutorizacion: true,
+      esPublica: false,
+      botones: [
+        { label: 'Consultar Todos', path: '/about/obtener-todos', name: 'obtenerTodos' },
+        { label: 'Consultar por ID', path: '/about/obtener-por-id', name: 'obtenerPorId' },
+        { label: 'Guardar', path: '/about/guardar', name: 'guardar' },
+        { label: 'Actualizar', path: '/about/actualizar', name: 'actualizar' },
+        { label: 'Actualizar Parcial', path: '/about/actualizar-parcial', name: 'actualizarParcial' },
+        { label: 'Borrar', path: '/about/borrar', name: 'borrar' }
+      ]
+    },
     children: [
       {
         path: 'obtener-todos',
         name: 'obtenerTodos',
-        component: ObtenerTodosView
+        component: ObtenerTodosView,
+        meta: {
+          requiereAutorizacion: true,
+          esPublica: false
+        }
       },
       {
         path: 'obtener-por-id',
         name: 'obtenerPorId',
-        component: ObtenerPorIdView
+        component: ObtenerPorIdView,
+        meta: {
+          requiereAutorizacion: false,
+          esPublica: false
+        }
       },
       {
         path: 'guardar',
         name: 'guardar',
-        component: GuardarView
+        component: GuardarView,
+        meta: {
+          requiereAutorizacion: true,
+          esPublica: false
+        }
       },
       {
         path: 'actualizar',
         name: 'actualizar',
-        component: ActualizarView
+        component: ActualizarView,
+        meta: {
+          requiereAutorizacion: true,
+          esPublica: false
+        }
       },
       {
         path: 'actualizar-parcial',
         name: 'actualizarParcial',
-        component: ActualizarParcialView
+        component: ActualizarParcialView,
+        meta: {
+          requiereAutorizacion: false,
+          esPublica: false
+        }
       },
       {
         path: 'borrar',
         name: 'borrar',
-        component: BorrarView
+        component: BorrarView,
+        meta: {
+          requiereAutorizacion: true,
+          esPublica: false
+        }
       }
     ]
   }
@@ -56,5 +102,25 @@ const router = createRouter({
   history: createWebHashHistory(),
   routes
 })
+
+/*Configuracion del Guardian*/
+router.beforeEach((to, from, next) => {
+  if (to.meta.requiereAutorizacion) {
+    /*si requiere autorizacion le envio a una pagina de login*/
+    const estaAutenticado = localStorage.getItem("estaAutenticado");
+    const token = localStorage.getItem("token");
+    if (!estaAutenticado) {
+      console.log("Redirigiendo a LOGIN");
+      next({ name: 'login' });
+    } else {
+      next();
+    }
+  } else {
+    /*si no requiere autorizacion le dejo sin validaciones */
+    console.log("Pase libre");
+    next();
+  }
+})
+
 
 export default router

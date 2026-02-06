@@ -49,7 +49,6 @@
 
 <script>
 import { borrarFacade } from "../client/MatriculaClient.js";
-import { obtenerTokenFacade } from "../client/oauth.js";
 
 export default {
   name: "BorrarComponent",
@@ -70,9 +69,12 @@ export default {
   methods: {
     async inicializar() {
       try {
-        this.token = await obtenerTokenFacade();
+        this.token = localStorage.getItem('token');
+        if (!this.token) {
+          this.error = "Token no disponible";
+        }
       } catch (err) {
-        this.error = "Error al obtener el token";
+        this.error = "Error al procesar la solicitud";
         console.error(err);
       }
     },
@@ -228,34 +230,34 @@ button:disabled {
 }
 
 .btn-primary {
-  background-color: #2196F3;
+  background-color: #42b983;
   color: white;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: #0b7dda;
+  background-color: #2d9d6f;
   transform: translateY(-2px);
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 
 .btn-danger {
-  background-color: #f44336;
+  background-color: #42b983;
   color: white;
 }
 
 .btn-danger:hover:not(:disabled) {
-  background-color: #da190b;
+  background-color: #2d9d6f;
   transform: translateY(-2px);
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 
 .btn-secondary {
-  background-color: #757575;
+  background-color: #42b983;
   color: white;
 }
 
 .btn-secondary:hover {
-  background-color: #616161;
+  background-color: #2d9d6f;
   transform: translateY(-2px);
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
